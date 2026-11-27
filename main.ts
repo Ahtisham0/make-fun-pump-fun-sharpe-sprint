@@ -6,7 +6,7 @@
 import { createInterface } from "node:readline";
 
 const SOL = 1000000000n, STAKE = 30000000n, MINBUY = 10000000n, FEE = 105000n;
-const MAXAGE = 8, HOLD = 40, MAXPOS = 5;
+const MAXAGE = 10, HOLD = 40, MAXPOS = 5;
 
 type Coin = {
   cs: number; cr: string; vq0: bigint; vt0: bigint; vq: bigint; vt: bigint;
@@ -31,10 +31,10 @@ function ok(c: Coin, slot: number): boolean {
   const age = slot - c.cs;
   return age >= 1 && age <= MAXAGE && !c.done && !c.complete &&
     c.rq >= SOL && !c.devSold && c.devBuy <= 2n * SOL &&
-    c.buyers.size >= 2 && c.buyers.size <= 6 &&
-    c.buy - c.sell >= SOL / 10n &&
+    c.buyers.size >= 3 && c.buyers.size <= 6 &&
+    c.buy - c.sell >= 3n * SOL / 20n &&
     c.vq * c.vt0 >= c.vq0 * c.vt &&
-    c.vq * c.vt0 * 100n <= c.vq0 * c.vt * 140n;
+    c.vq * c.vt0 * 100n <= c.vq0 * c.vt * 130n;
 }
 
 function decide(m: any): any[] {
@@ -50,9 +50,9 @@ function decide(m: any): any[] {
     let h = held.get(mint);
     if (!h) { h = { slot: m.slot, best: v }; held.set(mint, h); }
     if (v > h.best) h.best = v;
-    if (v * 100n >= p.cost * 112n || v * 100n <= p.cost * 91n ||
-      (h.best * 100n >= p.cost * 107n && v * 100n <= h.best * 96n) ||
-      m.slot - h.slot >= HOLD || c.devSold) {
+    if (v * 100n >= p.cost * 118n || v * 100n <= p.cost * 93n ||
+      (h.best * 100n >= p.cost * 110n && v * 100n <= h.best * 95n) ||
+      m.slot - h.slot >= 60 || c.devSold) {
       orders.push({ side: "sell", client_id: `o${++n}`, mint,
         token_amount: p.tok.toString(), max_slippage_bps: 10000 });
       held.delete(mint);
