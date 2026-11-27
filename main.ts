@@ -1,6 +1,6 @@
 // Clean Flip — a tight early paper bot for the Pump.fun Sharpe Sprint.
 // Buys only fresh launches whose opening tape shows real, broad buy pressure,
-// then exits fast: +12% take-profit, -9% stop, a 4% trail once +7% up, or 40
+// then exits fast: +18% take-profit, -7% stop, a 5% trail once +10% up, or 60
 // slots max. Small 0.03 SOL stakes keep every loss tiny and the equity curve
 // smooth — what an hourly Sharpe rewards. Deterministic: no clock, no random.
 import { createInterface } from "node:readline";
@@ -23,10 +23,10 @@ function val(tok: bigint, c: Coin): bigint {
   return c.vt ? (tok * c.vq) / c.vt : 0n;
 }
 
-// A launch is buyable 1-8 slots after creation: real SOL at least 1 (so the
+// A launch is buyable 1-10 slots after creation: real SOL at least 1 (so the
 // 1%-of-reserve cap still allows the 0.01 SOL round-trip floor), creator not
-// sold and not overloaded, 2-6 distinct outside buyers, net outside inflow
-// at least 0.1 SOL, price flat-to-up but no more than +40% from creation.
+// sold and not overloaded, 3-6 distinct outside buyers, net outside inflow
+// at least 0.15 SOL, price flat-to-up but no more than +30% from creation.
 function ok(c: Coin, slot: number): boolean {
   const age = slot - c.cs;
   return age >= 1 && age <= MAXAGE && !c.done && !c.complete &&
